@@ -115,12 +115,12 @@ try{if(!A){A=new(window.AudioContext||webkitAudioContext)();M=A.createGain();M.g
 for(const ev of['click','touchend','keydown'])document.addEventListener(ev,()=>{if(!A||A.state!='running')music()});
 let BB=[];
 function boom(v,x){if(!A||muted||A.state!='running')return;const sr=A.sampleRate;
-if(!BB.length)for(let z=0;z<4;z++){const n=sr*1.5|0,u=A.createBuffer(1,n,sr),d=u.getChannelData(0);let ph=0,a=0,c=0,k=0,kv=0,h=0;const f0=R(150,205);
-for(let i=0;i<n;i++){const s=i/sr,w=Math.random()*2-1;ph+=6.283*(f0*1.050+f0*.7*Math.exp(-s*16))/sr;a+=.13*(w-a);c+=.13*(a-c);
-if(s>.16&&Math.random()<55*Math.exp(-(s-.16)*3.2)/sr){k=1;kv=R(.25,1)}k*=.9965;h+=.35*(w-h);
-d[i]=(.5*Math.sin(ph)*Math.exp(-s*8)+1.5*c*Math.exp(-s*6))*Math.min(1,s/.006)+.4*k*kv*h*Math.min(1,(1.5-s)*4)}
+if(!BB.length)for(let z=0;z<4;z++){const n=sr*1.5|0,u=A.createBuffer(1,n,sr),d=u.getChannelData(0);let a=0,c=0,k=0,kv=0,h=0,e=0;
+for(let i=0;i<n;i++){const s=i/sr,w=Math.random()*2-1;a+=.13*(w-a);c+=.13*(a-c);
+if(s>.02&&Math.random()<70*Math.exp(-s*3)/sr){k=1;kv=R(.25,1)}k*=.9965;h+=.35*(w-h);
+e+=.3*(h-a-e);d[i]=.3*e*Math.exp(-s*6)*Math.min(1,s/.03)+.55*k*kv*(h-a)*Math.min(1,(1.5-s)*4)}
 let p=0;for(const y of d)p=Math.max(p,Math.abs(y));for(let i=0;i<n;i++)d[i]/=p;BB.push(u)}
-const s=A.createBufferSource(),g=A.createGain();s.buffer=BB[Math.random()*4|0];s.playbackRate.value=R(.88,1.120);g.gain.value=v;let o=s.connect(g);if(A.createStereoPanner){const q=A.createStereoPanner();q.pan.value=Math.max(-1,Math.min(1,(x/W-.5)*1.100));o=o.connect(q)}o.connect(M);s.start()}
+const s=A.createBufferSource(),g=A.createGain();s.buffer=BB[Math.random()*4|0];s.playbackRate.value=R(.88,1.120);g.gain.value=v*.6;let o=s.connect(g);if(A.createStereoPanner){const q=A.createStereoPanner();q.pan.value=Math.max(-1,Math.min(1,(x/W-.5)*1.100));o=o.connect(q)}o.connect(M);s.start()}
 function whoosh(){if(!A||muted||A.state!='running')return;const t=A.currentTime,n=A.sampleRate*1.200|0,u=A.createBuffer(1,n,A.sampleRate),d=u.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)**1.5;const s=A.createBufferSource(),q=A.createBiquadFilter(),g=A.createGain();s.buffer=u;q.type='bandpass';q.Q.value=1.400;q.frequency.setValueAtTime(350,t);q.frequency.exponentialRampToValueAtTime(1500,t+1.100);g.gain.value=.3;s.connect(q).connect(g).connect(M);s.start()}
 function sfx(k){if(!A||muted||A.state!='running')return;const t=A.currentTime;if(k=='clink'){note(96,t,.16,1.200);note(103,t+.02,.1,1.400);return}const s=A.createBufferSource(),u=A.createBuffer(1,A.sampleRate*.7,A.sampleRate),d=u.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;s.buffer=u;const q=A.createBiquadFilter();q.type='lowpass';q.frequency.value=k=='pop'?2600:700;const g=A.createGain();g.gain.value=.5;s.connect(q).connect(g).connect(M);s.start()}
 $('#mute').onclick=e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',muted);if(M)M.gain.value=muted?0:.18};
